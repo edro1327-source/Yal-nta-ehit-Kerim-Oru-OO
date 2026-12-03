@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="tr" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yalıntaş Şehit Kerim Oruç Ortaokulu | Yönetim Bilgi Sistemi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Özel kaydırma çubuğu ve yumuşak geçişler */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        .fade-in { animation: fadeIn 0.25s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+
+    <!-- Üst Bildirim / Toast Mesaj Kutusu (alert yerine) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Öğrenci Detay & Veli Bilgi Modalı -->
+    <div id="student-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 dark:border-slate-700 fade-in">
+            <div class="bg-gradient-to-r from-blue-700 to-indigo-800 p-5 text-white flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div id="modal-avatar" class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center font-bold text-lg"></div>
+                    <div>
+                        <h3 id="modal-student-name" class="font-bold text-lg leading-tight">Öğrenci Adı</h3>
+                        <p id="modal-student-meta" class="text-blue-100 text-xs mt-0.5">Şube • Okul No</p>
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="p-2 rounded-lg hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/50 border border-slate-100 dark:border-slate-700">
+                        <span class="text-xs text-slate-500 dark:text-slate-400 block">Sınıf Rehber Öğretmeni</span>
+                        <span id="modal-teacher" class="font-semibold text-slate-800 dark:text-slate-200 mt-0.5 block">-</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/50 border border-slate-100 dark:border-slate-700">
+                        <span class="text-xs text-slate-500 dark:text-slate-400 block">Sorumlu Müdür Yrd.</span>
+                        <span class="font-semibold text-slate-800 dark:text-slate-200 mt-0.5 block">HÜSEYİN KAPLAN</span>
+                    </div>
+                </div>
+
+                <!-- Veli Bilgi Bankası Alanı (Yeni dosya eklendiğinde dolacak & manuel düzenlenebilir) -->
+                <div class="border-t border-slate-200 dark:border-slate-700 pt-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                            <i data-lucide="phone-call" class="w-4 h-4 text-blue-600"></i>
+                            Veli İletişim & İdari Notlar
+                        </h4>
+                        <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 font-medium">Veli Dosyası Bekleniyor</span>
+                    </div>
+                    <div class="space-y-2.5 text-sm">
+                        <div>
+                            <label class="text-xs text-slate-500 dark:text-slate-400">Veli Adı Soyadı / Yakınlığı</label>
+                            <input type="text" id="modal-parent-name" placeholder="Henüz eklenmedi (Manuel girebilirsiniz)" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-500 dark:text-slate-400">Veli Telefon Numarası</label>
+                            <input type="text" id="modal-parent-phone" placeholder="05XX XXX XX XX" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-500 dark:text-slate-400">İdari / Rehberlik Notu</label>
+                            <textarea id="modal-parent-note" rows="2" placeholder="Öğrenci ile ilgili özel durum, servis, sağlık vb. notlar..." class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-sm focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 flex justify-end gap-2">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition">Kapat</button>
+                <button onclick="saveStudentParentInfo()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition flex items-center gap-1.5">
+                    <i data-lucide="save" class="w-4 h-4"></i> Kaydet
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="min-h-screen flex flex-col lg:flex-row">
+        <!-- Sol Menü (Sidebar) -->
+        <aside class="w-full lg:w-72 bg-white dark:bg-slate-800 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-700 flex flex-col justify-between shrink-0">
+            <div>
+                <!-- Okul Kurumsal Başlık -->
+                <div class="p-5 border-b border-slate-100 dark:border-slate-700/70">
+                    <div class="flex items-center justify-between lg:justify-start gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-red-600 to-rose-700 text-white flex items-center justify-center shadow-md shrink-0">
+                            <i data-lucide="school" class="w-6 h-6"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-bold tracking-wider uppercase text-red-600 dark:text-red-400 block">T.C. MEB • Mustafakemalpaşa</span>
+                            <h1 class="font-extrabold text-sm text-slate-900 dark:text-white leading-snug truncate" title="Yalıntaş Şehit Kerim Oruç Ortaokulu">Yalıntaş Şehit Kerim Oruç Ortaokulu</h1>
+                        </div>
+                        <!-- Mobil Menü Aç/Kapa -->
+                        <button onclick="toggleMobileNav()" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200">
+                            <i data-lucide="menu" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigasyon Linkleri -->
+                <nav id="main-nav" class="hidden lg:flex flex-col p-4 gap-1.5">
+                    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-left bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                        <span>İdari Kontrol Paneli</span>
+                    </button>
+                    <button onclick="switchTab('students')" data-tab="students" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition text-left">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                        <span>Öğrenci & Sınıf Listeleri</span>
+                        <span class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-300">277</span>
+                    </button>
+                    <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition text-left">
+                        <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+                        <span>Haftalık Ders Programı</span>
+                    </button>
+                    <button onclick="switchTab('teachers')" data-tab="teachers" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition text-left">
+                        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                        <span>Öğretmen & Ders Yükü</span>
+                    </button>
+                    <button onclick="switchTab('data-hub')" data-tab="data-hub" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition text-left">
+                        <i data-lucide="folder-plus" class="w-5 h-5 text-emerald-600 dark:text-emerald-400"></i>
+                        <span>Yeni Veri / Dosya Merkezi</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Alt Yönetici Bilgi Kartı & Tema Değiştirici -->
+            <div class="hidden lg:block p-4 border-t border-slate-100 dark:border-slate-700/70 space-y-3">
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200/70 dark:border-slate-700">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">İdari Kadro</span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Sistem Aktif"></span>
+                    </div>
+                    <p class="text-xs font-bold text-slate-800 dark:text-slate-200">Müdür: NACİ ÖZGÜR</p>
+                    <p class="text-xs font-semibold text-blue-600 dark:text-blue-400 mt-0.5">Müd. Yrd: HÜSEYİN KAPLAN</p>
+                    <p class="text-[11px] text-slate-400 mt-1">2026-2027 Eğitim Öğretim Yılı</p>
+                </div>
+                <button onclick="toggleDarkMode()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                    <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    <span id="theme-label">Karanlık Görünüm</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Ana İçerik Alanı -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+            <!-- Üst Hızlı Arama Çubuğu ve Canlı Saat -->
+            <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-700">
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="global-search" onkeyup="handleGlobalSearch(this.value)" placeholder="Hızlı ara: Öğrenci adı, okul no veya öğretmen..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition">
+                </div>
+                <div class="flex items-center justify-between sm:justify-end gap-3">
+                    <div class="text-right">
+                        <div id="live-clock" class="text-sm font-extrabold text-slate-800 dark:text-white">--:--:--</div>
+                        <div id="live-date" class="text-xs text-slate-500 dark:text-slate-400">Yükleniyor...</div>
+                    </div>
+                    <button onclick="toggleDarkMode()" class="lg:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                        <i data-lucide="sun-moon" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- SEKME 1: İDARİ KONTROL PANELİ (DASHBOARD) -->
+            <section id="tab-dashboard" class="tab-content space-y-6 fade-in">
+                <!-- İstatistik Kartları -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Toplam Öğrenci</span>
+                            <div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span class="text-3xl font-extrabold text-slate-900 dark:text-white">277</span>
+                            <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400">e-Okul Güncel</span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">125 Kız • 152 Erkek</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Aktif Şube Sayısı</span>
+                            <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                                <i data-lucide="door-open" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span class="text-3xl font-extrabold text-slate-900 dark:text-white">14</span>
+                            <span class="text-xs font-medium text-slate-500">Şube</span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">12 Normal + 2 Özel Eğitim</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Öğretmen Kadrosu</span>
+                            <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                                <i data-lucide="briefcase" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span id="stat-teacher-count" class="text-3xl font-extrabold text-slate-900 dark:text-white">18</span>
+                            <span class="text-xs font-medium text-slate-500">Eğitimci</span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ders programına kayıtlı</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Haftalık Ders Saati</span>
+                            <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                                <i data-lucide="clock" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span class="text-3xl font-extrabold text-slate-900 dark:text-white">35</span>
+                            <span class="text-xs font-medium text-slate-500">Saat / Şube</span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">09:00 - 16:00 Tam Gün</p>
+                    </div>
+                </div>
+
+                <!-- Canlı Sınıf & Ders Durumu Simülatörü (İdareci Gözü) -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                Anlık Sınıf & Öğretmen Durum Panosu
+                            </h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Hangi sınıfta kimin dersi olduğunu gün ve ders saatine göre anında görün.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="live-day-select" onchange="renderLiveSnapshot()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 outline-none">
+                                <option value="PAZARTESİ">Pazartesi</option>
+                                <option value="SALI">Salı</option>
+                                <option value="ÇARŞAMBA">Çarşamba</option>
+                                <option value="PERŞEMBE" selected>Perşembe</option>
+                                <option value="CUMA">Cuma</option>
+                            </select>
+                            <select id="live-period-select" onchange="renderLiveSnapshot()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 outline-none">
+                                <option value="0">1. Ders (09:00-09:40)</option>
+                                <option value="1">2. Ders (10:00-10:40)</option>
+                                <option value="2">3. Ders (10:55-11:35)</option>
+                                <option value="3">4. Ders (11:50-12:30)</option>
+                                <option value="4">5. Ders (13:40-14:20)</option>
+                                <option value="5">6. Ders (14:30-15:10)</option>
+                                <option value="6">7. Ders (15:20-16:00)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="live-snapshot-grid" class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                </div>
+
+                <!-- Sınıf Mevcutları Özeti -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm p-5">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">Şube Bazlı Öğrenci Dağılımı & Sınıf Öğretmenleri</h3>
+                    <div id="class-summary-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEKME 2: ÖĞRENCİ & SINIF LİSTELERİ -->
+            <section id="tab-students" class="tab-content hidden space-y-5 fade-in">
+                <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Öğrenci Bilgi ve Sınıf Listeleri</h2>
+                            <p id="student-filter-info" class="text-xs text-slate-500 dark:text-slate-400">Toplam 277 öğrenci listeleniyor. Veli bilgisi veya not eklemek için öğrenciye tıklayın.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="filter-class" onchange="renderStudents()" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 outline-none">
+                                <option value="ALL">Tüm Şubeler (14)</option>
+                            </select>
+                            <select id="filter-gender" onchange="renderStudents()" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 outline-none">
+                                <option value="ALL">Tüm Cinsiyetler</option>
+                                <option value="Kız">Kız Öğrenciler</option>
+                                <option value="Erkek">Erkek Öğrenciler</option>
+                            </select>
+                            <button onclick="exportFilteredStudentsCSV()" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1.5">
+                                <i data-lucide="download" class="w-4 h-4"></i> Listeyi İndir (CSV)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Arama Kutusu -->
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="student-search-input" onkeyup="renderStudents()" placeholder="Öğrenci numarası, adı veya soyadına göre filtrele..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+
+                    <!-- Tablo -->
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-700/60 text-slate-500 dark:text-slate-300 text-xs uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
+                                    <th class="py-3.5 px-4 font-bold">Okul No</th>
+                                    <th class="py-3.5 px-4 font-bold">Adı Soyadı</th>
+                                    <th class="py-3.5 px-4 font-bold">Şubesi</th>
+                                    <th class="py-3.5 px-4 font-bold">Cinsiyet</th>
+                                    <th class="py-3.5 px-4 font-bold hidden md:table-cell">Sınıf Öğretmeni</th>
+                                    <th class="py-3.5 px-4 font-bold text-right">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="students-table-body" class="divide-y divide-slate-100 dark:divide-slate-700/70 text-sm">
+                                <!-- JS ile doldurulacak -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEKME 3: HAFTALIK DERS PROGRAMI -->
+            <section id="tab-schedule" class="tab-content hidden space-y-5 fade-in">
+                <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">2026-2027 I. Dönem Haftalık Ders Programı</h2>
+                            <p id="schedule-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Şube seçerek haftalık ders çizelgesini inceleyin.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label class="text-xs font-semibold text-slate-500">Şube Seçin:</label>
+                            <select id="schedule-class-select" onchange="renderClassSchedule()" class="px-4 py-2 rounded-xl text-sm font-bold bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 outline-none">
+                                <!-- JS ile doldurulacak -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                        <table class="w-full text-left border-collapse min-w-[800px]">
+                            <thead>
+                                <tr class="bg-slate-800 text-white text-xs uppercase tracking-wider">
+                                    <th class="py-3 px-3 w-28">Saat</th>
+                                    <th class="py-3 px-3">Pazartesi</th>
+                                    <th class="py-3 px-3">Salı</th>
+                                    <th class="py-3 px-3">Çarşamba</th>
+                                    <th class="py-3 px-3">Perşembe</th>
+                                    <th class="py-3 px-3">Cuma</th>
+                                </tr>
+                            </thead>
+                            <tbody id="schedule-table-body" class="divide-y divide-slate-200 dark:divide-slate-700 text-xs">
+                                <!-- JS ile doldurulacak -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEKME 4: ÖĞRETMEN & DERS YÜKÜ ANALİZİ -->
+            <section id="tab-teachers" class="tab-content hidden space-y-5 fade-in">
+                <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Öğretmen Programı & Haftalık Ders Yükü</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Öğretmen seçerek hangi gün hangi sınıfa dersi olduğunu ve toplam ders saatini görüntüleyin.</p>
+                        </div>
+                        <select id="teacher-select" onchange="renderTeacherSchedule()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 outline-none">
+                            <!-- JS ile doldurulacak -->
+                        </select>
+                    </div>
+
+                    <div id="teacher-summary-banner" class="p-4 rounded-xl bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-indigo-900/30 dark:to-blue-900/30 border border-blue-100 dark:border-blue-800 flex flex-wrap items-center justify-between gap-4">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                        <table class="w-full text-left border-collapse min-w-[750px]">
+                            <thead>
+                                <tr class="bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs uppercase tracking-wider">
+                                    <th class="py-3 px-3 w-28">Saat</th>
+                                    <th class="py-3 px-3">Pazartesi</th>
+                                    <th class="py-3 px-3">Salı</th>
+                                    <th class="py-3 px-3">Çarşamba</th>
+                                    <th class="py-3 px-3">Perşembe</th>
+                                    <th class="py-3 px-3">Cuma</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacher-schedule-body" class="divide-y divide-slate-200 dark:divide-slate-700 text-xs">
+                                <!-- JS ile doldurulacak -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEKME 5: YENİ VERİ / DOSYA MERKEZİ -->
+            <section id="tab-data-hub" class="tab-content hidden space-y-5 fade-in">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-5">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="database" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Modüler Veri Genişletme Merkezi</h2>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">Hocam, şu an sistemde <strong>öğrenciler.PDF</strong> ve <strong>EOKUL DERS PROGRAMI.pdf</strong> verileri tam olarak işlendi. Sonraki adımlarda paylaşacağınız dosyalar için altyapı hazır:</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                        <div class="p-4 rounded-xl border-2 border-dashed border-amber-300 dark:border-amber-700/70 bg-amber-50/50 dark:bg-amber-900/10">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold uppercase text-amber-700 dark:text-amber-400">1. Sıradaki Modül</span>
+                                <i data-lucide="contact" class="w-4 h-4 text-amber-600"></i>
+                            </div>
+                            <h3 class="font-bold text-sm text-slate-800 dark:text-white">Veli Bilgi Bankası</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Gönderdiğiniz Excel dosyası boş görünüyordu. İçeriğini PDF veya metin olarak paylaştığınızda otomatik olarak her öğrencinin kartına telefon ve adres eklenecek.</p>
+                        </div>
+
+                        <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/30">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold uppercase text-blue-600 dark:text-blue-400">2. Planlanan Modül</span>
+                                <i data-lucide="shield-check" class="w-4 h-4 text-blue-600"></i>
+                            </div>
+                            <h3 class="font-bold text-sm text-slate-800 dark:text-white">Öğretmen Nöbet Çizelgesi</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Nöbet yerleri ve günlerini paylaştığınızda ana ekranda "Bugünün Nöbetçi Öğretmenleri" kartı aktifleşecek.</p>
+                        </div>
+
+                        <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/30">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold uppercase text-purple-600 dark:text-purple-400">3. Planlanan Modül</span>
+                                <i data-lucide="bus" class="w-4 h-4 text-purple-600"></i>
+                            </div>
+                            <h3 class="font-bold text-sm text-slate-800 dark:text-white">Taşımalı Eğitim / Servis Listesi</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Yalıntaş ve çevre mahallelerden servisle gelen öğrencilerin araç ve şoför takibi yapılabilecek.</p>
+                        </div>
+                    </div>
+
+                    <!-- Hızlı JSON/Metin Veli Verisi Yapıştırma Alanı -->
+                    <div class="border-t border-slate-200 dark:border-slate-700 pt-5">
+                        <h3 class="text-sm font-bold text-slate-800 dark:text-white mb-2">Hızlı Veli Verisi İçe Aktarma (OkulNo;VeliAdı;Telefon formatında)</h3>
+                        <textarea id="bulk-parent-input" rows="4" placeholder="Örnek:&#10;1;MEHMET KAYA;0532 111 22 33&#10;2;AYŞE KANİ;0542 444 55 66" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 text-xs font-mono outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                        <div class="mt-3 flex justify-end">
+                            <button onclick="importBulkParents()" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition flex items-center gap-1.5">
+                                <i data-lucide="upload" class="w-4 h-4"></i> Verileri Öğrencilerle Eşleştir
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. VERİ TABANI: YALINTAŞ ŞEHİT KERİM ORUÇ ORTAOKULU (2026-2027 I. DÖNEM)
+        // =========================================================================
+        const SCHOOL_CLASSES = [
+            {
+                id: "5-A", name: "5. Sınıf / A Şubesi", teacher: "MUHİTTİN ORUÇ",
+                students: [
+                    { no: 1, name: "AHMET AYAZ", surname: "KAYA", gender: "Erkek" },
+                    { no: 2, name: "ALICAN", surname: "KANİ", gender: "Erkek" },
+                    { no: 6, name: "RUKİYE", surname: "ÖZDEMİR", gender: "Kız" },
+                    { no: 10, name: "DENİZ BEREN", surname: "ÇAĞLAR", gender: "Kız" },
+                    { no: 13, name: "ELA", surname: "İKİZ", gender: "Kız" },
+                    { no: 14, name: "ELİF", surname: "ÇAY", gender: "Kız" },
+                    { no: 15, name: "ZEYNEP NAZLI", surname: "AYDIN", gender: "Kız" },
+                    { no: 22, name: "ARDA", surname: "ŞERİ", gender: "Erkek" },
+                    { no: 23, name: "ESİL", surname: "BAYDAN", gender: "Kız" },
+                    { no: 24, name: "ESLEM", surname: "ERİŞEN", gender: "Kız" },
+                    { no: 26, name: "EYMEN", surname: "EKREM", gender: "Erkek" },
+                    { no: 30, name: "GÜLŞAH", surname: "TÜFEKCİOĞLU", gender: "Kız" },
+                    { no: 32, name: "HAMZA", surname: "ÖZEL", gender: "Erkek" },
+                    { no: 38, name: "KUMSAL", surname: "CENGİZ", gender: "Kız" },
+                    { no: 46, name: "NİSANUR", surname: "İZMİRLİ", gender: "Kız" },
+                    { no: 47, name: "OĞUZ HAN", surname: "SÜRMEN", gender: "Erkek" },
+                    { no: 53, name: "SELÇUK", surname: "SARI", gender: "Erkek" },
+                    { no: 55, name: "SERCAN", surname: "SARI", gender: "Erkek" },
+                    { no: 64, name: "ZAHİDENUR", surname: "UZUN", gender: "Kız" }
+                ]
+            },
+            {
+                id: "5-B", name: "5. Sınıf / B Şubesi", teacher: "NERGİS OKÇU",
+                students: [
+                    { no: 4, name: "ARAS", surname: "AYDEMİR", gender: "Erkek" },
+                    { no: 5, name: "AYSU", surname: "CAN", gender: "Kız" },
+                    { no: 7, name: "BATUHAN", surname: "YİĞİT", gender: "Erkek" },
+                    { no: 8, name: "BEREN", surname: "CANDAN", gender: "Kız" },
+                    { no: 11, name: "EFE", surname: "ARSLAN", gender: "Erkek" },
+                    { no: 16, name: "ELİF", surname: "KARAGÖZ", gender: "Kız" },
+                    { no: 17, name: "ELİF DENİZ", surname: "ÇABUK", gender: "Kız" },
+                    { no: 20, name: "EMRE", surname: "AKGÜN", gender: "Erkek" },
+                    { no: 21, name: "ERVA", surname: "ALTINTAŞ", gender: "Kız" },
+                    { no: 25, name: "ESMANUR", surname: "ÖZAY", gender: "Kız" },
+                    { no: 29, name: "GÖKDENİZ", surname: "YILMAZ", gender: "Erkek" },
+                    { no: 35, name: "HİRA NUR", surname: "ÇAVUŞ", gender: "Kız" },
+                    { no: 37, name: "KAĞAN RÜSTEM", surname: "ÖZTÜRK", gender: "Erkek" },
+                    { no: 41, name: "MERYEM", surname: "BÜK", gender: "Kız" },
+                    { no: 42, name: "MİRAÇ", surname: "UZUN", gender: "Erkek" },
+                    { no: 49, name: "ÖMER EFE", surname: "KALDEMİR", gender: "Erkek" },
+                    { no: 52, name: "SARE NUR", surname: "AMBARCI", gender: "Kız" },
+                    { no: 58, name: "SÜMEYYE", surname: "YİĞİT", gender: "Kız" },
+                    { no: 65, name: "ZEYNEP YAĞMUR", surname: "GÜRSEL", gender: "Kız" },
+                    { no: 70, name: "ADEM", surname: "ÇOLAK", gender: "Erkek" }
+                ]
+            },
+            {
+                id: "5-C", name: "5. Sınıf / C Şubesi", teacher: "GÖKHAN KAHRAMAN",
+                students: [
+                    { no: 9, name: "BERRA", surname: "KARACAOĞLAN", gender: "Kız" },
+                    { no: 12, name: "EKREM EFE", surname: "KARAN", gender: "Erkek" },
+                    { no: 18, name: "ELİF", surname: "ŞAHİN", gender: "Kız" },
+                    { no: 19, name: "EMİR BERKE", surname: "KURT", gender: "Erkek" },
+                    { no: 27, name: "FATMA", surname: "ATABEY", gender: "Kız" },
+                    { no: 33, name: "HİRA", surname: "FİLİZ", gender: "Kız" },
+                    { no: 34, name: "HİRA NUR", surname: "ALPAĞUT", gender: "Kız" },
+                    { no: 36, name: "IRMAK", surname: "SARI", gender: "Kız" },
+                    { no: 39, name: "MEHMET YİĞİT", surname: "GÜMÜŞ", gender: "Erkek" },
+                    { no: 40, name: "MELİKE", surname: "KAPLAN", gender: "Kız" },
+                    { no: 43, name: "MİRAY", surname: "YİGEN", gender: "Kız" },
+                    { no: 44, name: "MUHAMMED", surname: "TAVAŞİ", gender: "Erkek" },
+                    { no: 45, name: "MUSTAFA UMUT", surname: "KUMRU", gender: "Erkek" },
+                    { no: 50, name: "ÖMER EGE", surname: "KARA", gender: "Erkek" },
+                    { no: 62, name: "YİĞİT EFE", surname: "YAVAŞ", gender: "Erkek" },
+                    { no: 63, name: "YUSUF SEHA", surname: "YÖRÜK", gender: "Erkek" },
+                    { no: 66, name: "ZÜMRA", surname: "KARAÇOBAN", gender: "Kız" },
+                    { no: 67, name: "İNCİ SU", surname: "KOÇYİĞİT", gender: "Kız" },
+                    { no: 68, name: "ŞERİFE MELEK", surname: "NİZAM", gender: "Kız" }
+                ]
+            },
+            {
+                id: "6-A", name: "6. Sınıf / A Şubesi", teacher: "YASİN SİLAY",
+                students: [
+                    { no: 104, name: "AKİF ERDEM", surname: "KADIOĞLU", gender: "Erkek" },
+                    { no: 106, name: "AYÇA", surname: "İNAN", gender: "Kız" },
+                    { no: 111, name: "BEREN", surname: "GÖÇGÜNCÜ", gender: "Kız" },
+                    { no: 112, name: "BERKAY CAN", surname: "KESKİN", gender: "Erkek" },
+                    { no: 119, name: "RECEP", surname: "BALÇİÇEK", gender: "Erkek" },
+                    { no: 121, name: "ELİF", surname: "AKÇA", gender: "Kız" },
+                    { no: 124, name: "EMİR ALİ", surname: "KALDEMİR", gender: "Erkek" },
+                    { no: 133, name: "EYMEN", surname: "DURMUŞ", gender: "Erkek" },
+                    { no: 144, name: "İBRAHİM", surname: "SARI", gender: "Erkek" },
+                    { no: 147, name: "İSMAİL", surname: "ÇOBANOĞLU", gender: "Erkek" },
+                    { no: 148, name: "KAYRA", surname: "BULGURCU", gender: "Erkek" },
+                    { no: 150, name: "KEREM", surname: "YILDIZ", gender: "Erkek" },
+                    { no: 152, name: "MEDİNE", surname: "BAYRAK", gender: "Kız" },
+                    { no: 154, name: "MEHMETCAN", surname: "KARACAOĞLAN", gender: "Erkek" },
+                    { no: 158, name: "MİRAY", surname: "DEMİRCİ", gender: "Kız" },
+                    { no: 161, name: "MUHAMMET TALHA", surname: "AKÇAY", gender: "Erkek" },
+                    { no: 172, name: "PELİN", surname: "KURHAN", gender: "Kız" },
+                    { no: 174, name: "SABRİCAN", surname: "OKTAY", gender: "Erkek" },
+                    { no: 176, name: "SARENUR", surname: "ALPAĞUT", gender: "Kız" },
+                    { no: 177, name: "SERDAR", surname: "KILIÇ", gender: "Erkek" },
+                    { no: 178, name: "SÜLEYMAN EFE", surname: "OSKAN", gender: "Erkek" },
+                    { no: 191, name: "YUSUF", surname: "SEVİM", gender: "Erkek" },
+                    { no: 192, name: "ZEYNEP", surname: "AKCAN", gender: "Kız" },
+                    { no: 197, name: "MUHAMMED ALİ", surname: "KORMAN", gender: "Erkek" },
+                    { no: 199, name: "YASMİN", surname: "KARAHAN", gender: "Kız" },
+                    { no: 417, name: "RAŞA", surname: "EŞ ŞEYH HABİB", gender: "Kız" }
+                ]
+            },
+            {
+                id: "6-B", name: "6. Sınıf / B Şubesi", teacher: "MEHTAP TUNÇ",
+                students: [
+                    { no: 102, name: "ADEM", surname: "KURAL", gender: "Erkek" },
+                    { no: 108, name: "AYŞENUR", surname: "GÜMÜŞ", gender: "Kız" },
+                    { no: 110, name: "BERAT", surname: "İKİZ", gender: "Erkek" },
+                    { no: 113, name: "BETÜL NİSA", surname: "KORKMAZ", gender: "Kız" },
+                    { no: 114, name: "ÇAĞAN VEYSEL", surname: "BİÇER", gender: "Erkek" },
+                    { no: 120, name: "ÇINAR EFE", surname: "KURUCA", gender: "Erkek" },
+                    { no: 123, name: "ELİF", surname: "KARTAL", gender: "Kız" },
+                    { no: 126, name: "ERDEM", surname: "KANBUR", gender: "Erkek" },
+                    { no: 127, name: "MUSAB", surname: "ÖDEK", gender: "Erkek" },
+                    { no: 129, name: "ESMA", surname: "KURUCA", gender: "Kız" },
+                    { no: 130, name: "EYMEN", surname: "AKGÜN", gender: "Erkek" },
+                    { no: 138, name: "HATİCE BERRU", surname: "KARTAL", gender: "Kız" },
+                    { no: 139, name: "HİRA NUR", surname: "KALKAN", gender: "Kız" },
+                    { no: 140, name: "HÜSEYİN ALİ", surname: "VAROL", gender: "Erkek" },
+                    { no: 149, name: "KEREM", surname: "KURT", gender: "Erkek" },
+                    { no: 153, name: "MEHMET", surname: "SOFU", gender: "Erkek" },
+                    { no: 162, name: "MURAT", surname: "ÖZEL", gender: "Erkek" },
+                    { no: 163, name: "MUSTAFA", surname: "DEMİR", gender: "Erkek" },
+                    { no: 167, name: "NURSİMA", surname: "BALAT", gender: "Kız" },
+                    { no: 168, name: "ÖMER FARUK", surname: "ARIĞ", gender: "Erkek" },
+                    { no: 175, name: "SALİHA NAZ", surname: "KAYA", gender: "Kız" },
+                    { no: 179, name: "ŞEVKİ HAKTAN", surname: "KÜÇÜKDUMLU", gender: "Erkek" },
+                    { no: 181, name: "TAHA", surname: "UTAR", gender: "Erkek" },
+                    { no: 188, name: "YAZEL", surname: "ÇAKIR", gender: "Kız" },
+                    { no: 193, name: "ZEYNEP", surname: "DENİZ", gender: "Kız" }
+                ]
+            },
+            {
+                id: "6-C", name: "6. Sınıf / C Şubesi", teacher: "MEHMET DEMİR",
+                students: [
+                    { no: 101, name: "SENA", surname: "ÇOBANOĞLU", gender: "Kız" },
+                    { no: 103, name: "OSMAN", surname: "TURAN", gender: "Erkek" },
+                    { no: 105, name: "ANIL", surname: "KAÇIRAL", gender: "Erkek" },
+                    { no: 107, name: "SÜMEYRA", surname: "TEKİN", gender: "Kız" },
+                    { no: 115, name: "BİLÂL", surname: "KALDEMİR", gender: "Erkek" },
+                    { no: 116, name: "BUĞLEM", surname: "ÖZCAN", gender: "Kız" },
+                    { no: 117, name: "IRMAK ADA", surname: "BEKTAŞ", gender: "Kız" },
+                    { no: 118, name: "CEYHUN", surname: "İĞNECİ", gender: "Erkek" },
+                    { no: 122, name: "MİRAY ESİN", surname: "IŞIN", gender: "Kız" },
+                    { no: 125, name: "EMİR", surname: "BAYRAM", gender: "Erkek" },
+                    { no: 128, name: "AYŞE", surname: "ÇOBAN", gender: "Kız" },
+                    { no: 132, name: "EYMEN BERK", surname: "ERSÖZ", gender: "Erkek" },
+                    { no: 136, name: "GÖKAY", surname: "ÇETİNKAYA", gender: "Erkek" },
+                    { no: 137, name: "HAMZA", surname: "KORKMAZ", gender: "Erkek" },
+                    { no: 151, name: "KORAY", surname: "ÇETİNKAYA", gender: "Erkek" },
+                    { no: 155, name: "MERVE", surname: "ÖKÜZÇÜOĞLU", gender: "Kız" },
+                    { no: 156, name: "METE", surname: "ATAMAN", gender: "Erkek" },
+                    { no: 160, name: "MUHAMMED TALHA", surname: "AVCI", gender: "Erkek" },
+                    { no: 165, name: "MUSTAFA TUĞRA", surname: "PALA", gender: "Erkek" },
+                    { no: 166, name: "NESLİHAN", surname: "İKİZ", gender: "Kız" },
+                    { no: 183, name: "TEVFİK EFE", surname: "KORLUK", gender: "Erkek" },
+                    { no: 184, name: "TUĞBA", surname: "TOPAL", gender: "Kız" },
+                    { no: 189, name: "YİĞİT", surname: "BİRDAL", gender: "Erkek" },
+                    { no: 196, name: "ZEYNEP SENA", surname: "YÖRÜK", gender: "Kız" }
+                ]
+            },
+            {
+                id: "6-HZ-A", name: "6. Sınıf-Hafif Zihinsel / A", teacher: "ENSAR SERT",
+                students: [
+                    { no: 141, name: "HÜSEYİN", surname: "BİLGİN", gender: "Erkek" },
+                    { no: 146, name: "İLAYDA", surname: "ACET", gender: "Kız" }
+                ]
+            },
+            {
+                id: "7-A", name: "7. Sınıf / A Şubesi", teacher: "BAHAR ŞAHİN",
+                students: [
+                    { no: 400, name: "ADA", surname: "USLU", gender: "Kız" },
+                    { no: 403, name: "ALİ BURAK", surname: "ARABACI", gender: "Erkek" },
+                    { no: 404, name: "ALİ EYMEN", surname: "GÜVEN", gender: "Erkek" },
+                    { no: 406, name: "ŞERAFETTİN", surname: "UZUN", gender: "Erkek" },
+                    { no: 409, name: "AYŞE RANA", surname: "İMAMOĞLU", gender: "Kız" },
+                    { no: 412, name: "BARIŞ TAHA", surname: "DURMUŞ", gender: "Erkek" },
+                    { no: 413, name: "BATUHAN", surname: "ŞEN", gender: "Erkek" },
+                    { no: 414, name: "BERAT", surname: "ÇAGLAR", gender: "Erkek" },
+                    { no: 416, name: "BERAT YAĞIZ", surname: "AŞKIN", gender: "Erkek" },
+                    { no: 418, name: "BUĞRA KAAN", surname: "ÇEKİLİ", gender: "Erkek" },
+                    { no: 422, name: "ECRİN", surname: "ZEYBEL", gender: "Kız" },
+                    { no: 425, name: "ELİF TUANA", surname: "ÖZTÜRK", gender: "Kız" },
+                    { no: 426, name: "ELİFNAZ", surname: "ALTIN", gender: "Kız" },
+                    { no: 438, name: "ESRA", surname: "YILDIZ", gender: "Kız" },
+                    { no: 439, name: "EYLÜL", surname: "YILDIZ", gender: "Kız" },
+                    { no: 440, name: "EYMEN", surname: "KALDEMİR", gender: "Erkek" },
+                    { no: 441, name: "GÖKTUĞ", surname: "KÖSA", gender: "Erkek" },
+                    { no: 446, name: "HİRA", surname: "KOÇAK", gender: "Kız" },
+                    { no: 465, name: "MUSTAFA", surname: "KENAR", gender: "Erkek" },
+                    { no: 471, name: "ÖZGE", surname: "BUZLU", gender: "Kız" },
+                    { no: 477, name: "SEMİH", surname: "ÖKSÜZ", gender: "Erkek" },
+                    { no: 478, name: "SEVGİNAZ", surname: "SARI", gender: "Kız" }
+                ]
+            },
+            {
+                id: "7-B", name: "7. Sınıf / B Şubesi", teacher: "ESRA ÇİMEN",
+                students: [
+                    { no: 242, name: "GAMZE", surname: "IŞIK", gender: "Kız" },
+                    { no: 401, name: "MİRAÇHAN", surname: "KOÇAK", gender: "Erkek" },
+                    { no: 402, name: "ALİ ARDA", surname: "KUZU", gender: "Erkek" },
+                    { no: 407, name: "AREL", surname: "ÇETİN", gender: "Erkek" },
+                    { no: 410, name: "MEHMET ALİ", surname: "BAYIRLI", gender: "Erkek" },
+                    { no: 411, name: "DENİZ", surname: "KAZAK", gender: "Kız" },
+                    { no: 415, name: "BERAT", surname: "EKREM", gender: "Erkek" },
+                    { no: 434, name: "ENSAR", surname: "YAREN", gender: "Erkek" },
+                    { no: 435, name: "ESİLA", surname: "KÜÇÜK", gender: "Kız" },
+                    { no: 437, name: "ESRA", surname: "TANRIKULU", gender: "Kız" },
+                    { no: 442, name: "HACER", surname: "MEMİŞ", gender: "Kız" },
+                    { no: 443, name: "HALİL", surname: "İKİZ", gender: "Erkek" },
+                    { no: 448, name: "HÜDANUR", surname: "ÖKDEM", gender: "Kız" },
+                    { no: 453, name: "KÜBRA", surname: "KANBUR", gender: "Kız" },
+                    { no: 455, name: "MEHMET", surname: "ŞAHİN", gender: "Erkek" },
+                    { no: 457, name: "MİRAY", surname: "AKGÜN", gender: "Kız" },
+                    { no: 462, name: "MURAT", surname: "DEMİRCİ", gender: "Erkek" },
+                    { no: 464, name: "MUSTAFA", surname: "KARACAOĞLAN", gender: "Erkek" },
+                    { no: 466, name: "MUSTAFA SIRAÇ", surname: "DEMİRTAŞ", gender: "Erkek" },
+                    { no: 467, name: "NİSANUR", surname: "KALDEMİR", gender: "Kız" },
+                    { no: 487, name: "UĞUR", surname: "GÜL", gender: "Erkek" },
+                    { no: 495, name: "ZEHRA", surname: "BEKAR", gender: "Kız" },
+                    { no: 499, name: "MUSTAFA EMİR", surname: "ŞEN", gender: "Erkek" }
+                ]
+            },
+            {
+                id: "7-C", name: "7. Sınıf / C Şubesi", teacher: "SEVCAN ERGİN",
+                students: [
+                    { no: 408, name: "EGE", surname: "AYDIN", gender: "Erkek" },
+                    { no: 419, name: "CEREN", surname: "GÖKTAŞ", gender: "Kız" },
+                    { no: 420, name: "CEYDA", surname: "İĞNECİ", gender: "Kız" },
+                    { no: 423, name: "EGEMEN", surname: "OMAÇ", gender: "Erkek" },
+                    { no: 424, name: "MUHAMMED MİRSAD", surname: "KIRDAR", gender: "Erkek" },
+                    { no: 428, name: "ENES", surname: "İKİZ", gender: "Erkek" },
+                    { no: 432, name: "ENSAR EFE", surname: "ÇAVUŞ", gender: "Erkek" },
+                    { no: 433, name: "ENSAR", surname: "KUŞ", gender: "Erkek" },
+                    { no: 436, name: "ESMA NUR", surname: "KAYA", gender: "Kız" },
+                    { no: 445, name: "HİRA", surname: "AKA", gender: "Kız" },
+                    { no: 447, name: "HİRANUR", surname: "MANAV", gender: "Kız" },
+                    { no: 450, name: "İBRAHİM EFE", surname: "GÜNEŞ", gender: "Erkek" },
+                    { no: 451, name: "İLAYDA", surname: "DOĞDU", gender: "Kız" },
+                    { no: 458, name: "MİRAY", surname: "YILMAZ", gender: "Kız" },
+                    { no: 461, name: "MUHAMMED ALİ", surname: "KAYMAK", gender: "Erkek" },
+                    { no: 468, name: "NİSANUR", surname: "KONUK", gender: "Kız" },
+                    { no: 470, name: "NUMAN", surname: "SARI", gender: "Erkek" },
+                    { no: 474, name: "SEDA", surname: "ÖKSÜZ", gender: "Kız" },
+                    { no: 479, name: "SİNAN", surname: "ŞAHİN", gender: "Erkek" },
+                    { no: 484, name: "TALHA", surname: "ABAK", gender: "Erkek" },
+                    { no: 486, name: "TUANA", surname: "KENAR", gender: "Kız" },
+                    { no: 491, name: "YİĞİT", surname: "DEDEOĞLU", gender: "Erkek" },
+                    { no: 498, name: "BERAT", surname: "İĞNECİ", gender: "Erkek" }
+                ]
+            },
+            {
+                id: "7-HZ-A", name: "7. Sınıf-Hafif Zihinsel / A", teacher: "MUSTAFA SERDAR TAŞKIN",
+                students: [
+                    { no: 456, name: "MİHRİBAN", surname: "SEVİM", gender: "Kız" },
+                    { no: 485, name: "TÂLHA", surname: "TURAN", gender: "Erkek" },
+                    { no: 497, name: "SELİMENUR", surname: "ÇEKİLİ", gender: "Kız" }
+                ]
+            },
+            {
+                id: "8-A", name: "8. Sınıf / A Şubesi", teacher: "ÖZNUR AKSU",
+                students: [
+                    { no: 200, name: "YASEMİN BELİNAY", surname: "TUNCAL", gender: "Kız" },
+                    { no: 202, name: "BERKAY", surname: "İKİZ", gender: "Erkek" },
+                    { no: 203, name: "ABDULLAH EMRE", surname: "KARĞA", gender: "Erkek" },
+                    { no: 213, name: "CEMRE", surname: "KARACA", gender: "Kız" },
+                    { no: 215, name: "DAMLA", surname: "KONUK", gender: "Kız" },
+                    { no: 217, name: "ESMA", surname: "UZUNOĞLU", gender: "Kız" },
+                    { no: 221, name: "ELANUR", surname: "MUTLU", gender: "Kız" },
+                    { no: 228, name: "EMRE", surname: "SEYİSOĞLU", gender: "Erkek" },
+                    { no: 231, name: "ENSAR", surname: "HAYLAZ", gender: "Erkek" },
+                    { no: 237, name: "FATIMA", surname: "TEKİN", gender: "Kız" },
+                    { no: 245, name: "İSMAİL", surname: "SARI", gender: "Erkek" },
+                    { no: 246, name: "KEMAL BERK", surname: "TANRIVERDİ", gender: "Erkek" },
+                    { no: 249, name: "MEHMET", surname: "ÇAKIR", gender: "Erkek" },
+                    { no: 252, name: "MELİSA", surname: "SARI", gender: "Kız" },
+                    { no: 254, name: "MERT", surname: "KONUK", gender: "Erkek" },
+                    { no: 255, name: "METE", surname: "BEYHAN", gender: "Erkek" },
+                    { no: 256, name: "MUHAMMED BİLAL", surname: "ÇOLAK", gender: "Erkek" },
+                    { no: 259, name: "MUSTAFA", surname: "GİRGİN", gender: "Erkek" },
+                    { no: 271, name: "SEVDE", surname: "CANBAZ", gender: "Kız" },
+                    { no: 276, name: "TUANA", surname: "TAYYAR", gender: "Kız" },
+                    { no: 277, name: "UMUT EREN", surname: "MANAV", gender: "Erkek" },
+                    { no: 286, name: "YUSUF TALHA", surname: "YİĞİT", gender: "Erkek" },
+                    { no: 288, name: "ZÜMRA", surname: "SARI", gender: "Kız" }
+                ]
+            },
+            {
+                id: "8-B", name: "8. Sınıf / B Şubesi", teacher: "SEMRA SARI",
+                students: [
+                    { no: 201, name: "ENES", surname: "KARTAL", gender: "Erkek" },
+                    { no: 205, name: "ALPEREN", surname: "ZEYBEL", gender: "Erkek" },
+                    { no: 210, name: "CANER", surname: "DEMİRCİ", gender: "Erkek" },
+                    { no: 211, name: "FEYZA EYLÜL", surname: "PARLAK", gender: "Kız" },
+                    { no: 222, name: "UMUT EFE", surname: "UZUN", gender: "Erkek" },
+                    { no: 225, name: "ELİFNAZ", surname: "ÖZAY", gender: "Kız" },
+                    { no: 226, name: "EMİR", surname: "KAMALI", gender: "Erkek" },
+                    { no: 230, name: "HAVVA", surname: "CAN", gender: "Kız" },
+                    { no: 233, name: "EREN", surname: "İKİZ", gender: "Erkek" },
+                    { no: 234, name: "ESLEM", surname: "ARSLAN", gender: "Kız" },
+                    { no: 236, name: "EYMEN", surname: "YİGEN", gender: "Erkek" },
+                    { no: 238, name: "FEYYAZ", surname: "GÜMÜŞ", gender: "Erkek" },
+                    { no: 239, name: "FURKAN", surname: "BALAT", gender: "Erkek" },
+                    { no: 241, name: "FURKAN", surname: "TEKİN", gender: "Erkek" },
+                    { no: 243, name: "HATİCE ZÜMRA", surname: "ALTINTAŞ", gender: "Kız" },
+                    { no: 258, name: "MURAT", surname: "MEMİŞ", gender: "Erkek" },
+                    { no: 261, name: "NİSANUR", surname: "BALAT", gender: "Kız" },
+                    { no: 263, name: "OSMAN EFE", surname: "KARADUMAN", gender: "Erkek" },
+                    { no: 273, name: "SÜMEYYE", surname: "BEYHAN", gender: "Kız" },
+                    { no: 275, name: "TAYYİP", surname: "KALDEMİR", gender: "Erkek" },
+                    { no: 282, name: "YASİN RAFET", surname: "TÜRKMEN", gender: "Erkek" },
+                    { no: 298, name: "ALPEREN", surname: "KARAHAN", gender: "Erkek" }
+                ]
+            },
+            {
+                id: "8-C", name: "8. Sınıf / C Şubesi", teacher: "LALE GÜNERHAN",
+                students: [
+                    { no: 204, name: "ALPEREN", surname: "ÇEKİLİ", gender: "Erkek" },
+                    { no: 206, name: "ARDA", surname: "KUŞDEMİR", gender: "Erkek" },
+                    { no: 207, name: "BARIŞ", surname: "YÖRÜK", gender: "Erkek" },
+                    { no: 208, name: "FEYZA", surname: "TEKİN", gender: "Kız" },
+                    { no: 209, name: "MELİH", surname: "KÜÇÜK", gender: "Erkek" },
+                    { no: 214, name: "CEMRE", surname: "KUŞDEMİR", gender: "Kız" },
+                    { no: 216, name: "DİLEK", surname: "ALTINTAŞ", gender: "Kız" },
+                    { no: 218, name: "EDA", surname: "VAROL", gender: "Kız" },
+                    { no: 219, name: "EGEMEN", surname: "SEZEN", gender: "Erkek" },
+                    { no: 223, name: "YUSUF EREN", surname: "ÇAKICI", gender: "Erkek" },
+                    { no: 224, name: "ELİF", surname: "UZUNOĞLU", gender: "Kız" },
+                    { no: 227, name: "EMİRHAN", surname: "GİRGİN", gender: "Erkek" },
+                    { no: 240, name: "FURKAN", surname: "İMAMOĞLU", gender: "Erkek" },
+                    { no: 247, name: "KIVANÇ", surname: "ÇAKIR", gender: "Erkek" },
+                    { no: 248, name: "KIVANÇ", surname: "KÜKREK", gender: "Erkek" },
+                    { no: 250, name: "MEHMET EMRE", surname: "SERPEN", gender: "Erkek" },
+                    { no: 260, name: "NAZLI", surname: "KURT", gender: "Kız" },
+                    { no: 269, name: "SELİM", surname: "BULGURCU", gender: "Erkek" },
+                    { no: 272, name: "SULTAN", surname: "MEŞE", gender: "Kız" },
+                    { no: 279, name: "YAĞMUR", surname: "SARI", gender: "Kız" },
+                    { no: 284, name: "YUSUF EFE", surname: "SARI", gender: "Erkek" },
+                    { no: 287, name: "ZEYNEP", surname: "ARABACI", gender: "Kız" }
+                ]
+            },
+            {
+                id: "8-HZ-A", name: "8. Sınıf-Hafif Zihinsel / A", teacher: "ENSAR SERT",
+                students: [
+                    { no: 229, name: "YUNUS EMRE", surname: "BÜK", gender: "Erkek" },
+                    { no: 251, name: "MEHMETCAN", surname: "KORMAN", gender: "Erkek" },
+                    { no: 265, name: "ÖZGÜR", surname: "ERTAŞ", gender: "Erkek" }
+                ]
+            }
+        ];
+
+        const PERIOD_TIMES = [
+            "09:00 - 09:40",
+            "10:00 - 10:40",
+            "10:55 - 11:35",
+            "11:50 - 12:30",
+            "13:40 - 14:20",
+            "14:30 - 15:10",
+            "15:20 - 16:00"
+        ];
+
+        const DAYS = ["PAZARTESİ", "SALI", "ÇARŞAMBA", "PERŞEMBE", "CUMA"];
+
+        // Haftalık Ders Programı Verisi (Her şube için 5 gün x 7 ders saati)
+        const SCHEDULES = {
+            "5-A": {
+                "PAZARTESİ": [
+                    { s: "SEÇ. SPOR VE FİZİKİ ETK.", t: "FARUK İYİSOY" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" },
+                    { s: "SOSYAL BİLGİLER", t: "MEHMET DEMİR" },
+                    { s: "BİLİŞİM TEK. VE YAZILIM", t: "HASAN HAZAR" },
+                    { s: "BİLİŞİM TEK. VE YAZILIM", t: "HASAN HAZAR" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "REHBERLİK VE YÖNL.", t: "MUHİTTİN ORUÇ" }
+                ],
+                "SALI": [
+                    { s: "SOSYAL BİLGİLER", t: "MEHMET DEMİR" },
+                    { s: "SOSYAL BİLGİLER", t: "MEHMET DEMİR" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "SEÇ. SPOR VE FİZİKİ ETK.", t: "FARUK İYİSOY" },
+                    { s: "MÜZİK", t: "EKİN GEZEN" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" }
+                ],
+                "ÇARŞAMBA": [
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "SEÇ. TEMEL DİNİ BİLGİLER", t: "ZEYNEP ÇAKIR HATA" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" }
+                ],
+                "PERŞEMBE": [
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "SEÇ. YAZARLIK VE YAZMA", t: "MUHİTTİN ORUÇ" }
+                ],
+                "CUMA": [
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "SEÇ. TEMEL DİNİ BİLGİLER", t: "ZEYNEP ÇAKIR HATA" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "GÖRSEL SANATLAR", t: "EBRU TAŞ" }
+                ]
+            },
+            "5-B": {
+                "PAZARTESİ": [
+                    { s: "REHBERLİK VE YÖNL.", t: "NERGİS OKÇU" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" }
+                ],
+                "SALI": [
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "SEÇ. SPOR VE FİZİKİ ETK.", t: "FARUK İYİSOY" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" }
+                ],
+                "ÇARŞAMBA": [
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "SOSYAL BİLGİLER", t: "SEMRA SARI" },
+                    { s: "SOSYAL BİLGİLER", t: "SEMRA SARI" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "GÖRSEL SANATLAR", t: "EBRU TAŞ" }
+                ],
+                "PERŞEMBE": [
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "SOSYAL BİLGİLER", t: "SEMRA SARI" },
+                    { s: "SEÇ. YAZARLIK VE YAZMA", t: "MEHTAP TUNÇ" },
+                    { s: "BİLİŞİM TEK. VE YAZILIM", t: "HASAN HAZAR" },
+                    { s: "BİLİŞİM TEK. VE YAZILIM", t: "HASAN HAZAR" }
+                ],
+                "CUMA": [
+                    { s: "SEÇ. TEMEL DİNİ BİLGİLER", t: "ZEYNEP ÇAKIR HATA" },
+                    { s: "SEÇ. TEMEL DİNİ BİLGİLER", t: "ZEYNEP ÇAKIR HATA" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "MÜZİK", t: "EKİN GEZEN" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "SEÇ. SPOR VE FİZİKİ ETK.", t: "FARUK İYİSOY" }
+                ]
+            },
+            "5-C": {
+                "PAZARTESİ": [
+                    { s: "REHBERLİK VE YÖNL.", t: "GÖKHAN KAHRAMAN" },
+                    { s: "GÖRSEL SANATLAR", t: "EBRU TAŞ" },
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" }
+                ],
+                "SALI": [
+                    { s: "SEÇ. SPOR VE FİZİKİ ETK.", t: "FARUK İYİSOY" },
+                    { s: "SOSYAL BİLGİLER", t: "SEMRA SARI" },
+                    { s: "SOSYAL BİLGİLER", t: "SEMRA SARI" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" }
+                ],
+                "ÇARŞAMBA": [
+                    { s: "SEÇ. TEMEL DİNİ BİLGİLER", t: "ZEYNEP ÇAKIR HATA" },
+                    { s: "SEÇ. TEMEL DİNİ BİLGİLER", t: "ZEYNEP ÇAKIR HATA" },
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" },
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" },
+                    { s: "SEÇ. SPOR VE FİZİKİ ETK.", t: "FARUK İYİSOY" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" }
+                ],
+                "PERŞEMBE": [
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" },
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" }
+                ],
+                "CUMA": [
+                    { s: "SOSYAL BİLGİLER", t: "SEMRA SARI" },
+                    { s: "MÜZİK", t: "EKİN GEZEN" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "SEÇ. YAZARLIK VE YAZMA", t: "LALE GÜNERHAN" },
+                    { s: "BİLİŞİM TEK. VE YAZILIM", t: "HASAN HAZAR" },
+                    { s: "BİLİŞİM TEK. VE YAZILIM", t: "HASAN HAZAR" }
+                ]
+            },
+            "6-A": {
+                "PAZARTESİ": [
+                    { s: "SEÇ. MAT. VE BİLİM UYG.", t: "YASİN SİLAY" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "MÜZİK", t: "EKİN GEZEN" },
+                    { s: "REHBERLİK VE YÖNL.", t: "YASİN SİLAY" },
+                    { s: "BİLİŞİM TEK. VE YAZILIM", t: "HASAN HAZAR" },
+                    { s: "BİLİŞİM TEK. VE YAZILIM", t: "HASAN HAZAR" }
+                ],
+                "SALI": [
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "SEÇMELİ MÜZİK", t: "EKİN GEZEN" },
+                    { s: "SOSYAL BİLGİLER", t: "MEHMET DEMİR" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" }
+                ],
+                "ÇARŞAMBA": [
+                    { s: "GÖRSEL SANATLAR", t: "EBRU TAŞ" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "SOSYAL BİLGİLER", t: "MEHMET DEMİR" },
+                    { s: "SOSYAL BİLGİLER", t: "MEHMET DEMİR" },
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" }
+                ],
+                "PERŞEMBE": [
+                    { s: "MATEMATİK", t: "YASİN SİLAY" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" },
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "SEÇMELİ MÜZİK", t: "EKİN GEZEN" }
+                ],
+                "CUMA": [
+                    { s: "SEÇ. MAT. VE BİLİM UYG.", t: "YASİN SİLAY" },
+                    { s: "SEÇ. AHLAK VE VATANDAŞLIK", t: "SEMRA SARI" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" }
+                ]
+            },
+            "6-B": {
+                "PAZARTESİ": [
+                    { s: "SEÇMELİ MÜZİK", t: "EKİN GEZEN" },
+                    { s: "SOSYAL BİLGİLER", t: "SEMRA SARI" },
+                    { s: "SEÇ. AHLAK VE VATANDAŞLIK", t: "SEMRA SARI" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" }
+                ],
+                "SALI": [
+                    { s: "SEÇ. MAT. VE BİLİM UYG.", t: "NERGİS OKÇU" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "MÜZİK", t: "EKİN GEZEN" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" }
+                ],
+                "ÇARŞAMBA": [
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "SEÇ. MAT. VE BİLİM UYG.", t: "NERGİS OKÇU" }
+                ],
+                "PERŞEMBE": [
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "SEÇMELİ MÜZİK", t: "EKİN GEZEN" },
+                    { s: "BİLİŞİM TEK. VE YAZILIM", t: "HASAN HAZAR" },
+                    { s: "BİLİŞİM TEK. VE YAZILIM", t: "HASAN HAZAR" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" }
+                ],
+                "CUMA": [
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "SOSYAL BİLGİLER", t: "SEMRA SARI" },
+                    { s: "SOSYAL BİLGİLER", t: "SEMRA SARI" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "GÖRSEL SANATLAR", t: "EBRU TAŞ" },
+                    { s: "REHBERLİK VE YÖNL.", t: "MEHTAP TUNÇ" }
+                ]
+            },
+            "6-C": {
+                "PAZARTESİ": [
+                    { s: "SEÇ. MAT. VE BİLİM UYG.", t: "SEVCAN ERGİN" },
+                    { s: "SEÇMELİ MÜZİK", t: "EKİN GEZEN" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "SOSYAL BİLGİLER", t: "MEHMET DEMİR" },
+                    { s: "SOSYAL BİLGİLER", t: "MEHMET DEMİR" }
+                ],
+                "SALI": [
+                    { s: "SEÇ. AHLAK VE VATANDAŞLIK", t: "SEMRA SARI" },
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" },
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" },
+                    { s: "GÖRSEL SANATLAR", t: "EBRU TAŞ" },
+                    { s: "REHBERLİK VE YÖNL.", t: "MEHMET DEMİR" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" }
+                ],
+                "ÇARŞAMBA": [
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" }
+                ],
+                "PERŞEMBE": [
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" },
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "SEÇ. MAT. VE BİLİM UYG.", t: "SEVCAN ERGİN" },
+                    { s: "FEN BİLİMLERİ", t: "CENGİZ ÇİMEN" },
+                    { s: "FEN BİLİMLERİ", t: "CENGİZ ÇİMEN" },
+                    { s: "SOSYAL BİLGİLER", t: "MEHMET DEMİR" }
+                ],
+                "CUMA": [
+                    { s: "FEN BİLİMLERİ", t: "CENGİZ ÇİMEN" },
+                    { s: "FEN BİLİMLERİ", t: "CENGİZ ÇİMEN" },
+                    { s: "MÜZİK", t: "EKİN GEZEN" },
+                    { s: "BİLİŞİM TEK. VE YAZILIM", t: "HASAN HAZAR" },
+                    { s: "BİLİŞİM TEK. VE YAZILIM", t: "HASAN HAZAR" },
+                    { s: "SEÇMELİ MÜZİK", t: "EKİN GEZEN" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" }
+                ]
+            },
+            "6-HZ-A": {
+                "PAZARTESİ": [
+                    { s: "TÜRKÇE", t: "ENSAR SERT" },
+                    { s: "SOSYAL BİLGİLER", t: "ENSAR SERT" },
+                    { s: "MÜZİK", t: "EKİN GEZEN" },
+                    { s: "GÖRSEL SANATLAR", t: "EBRU TAŞ" },
+                    { s: "TÜRKÇE", t: "ENSAR SERT" },
+                    { s: "MATEMATİK", t: "ENSAR SERT" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "ENSAR SERT" }
+                ],
+                "SALI": [
+                    { s: "TÜRKÇE", t: "ENSAR SERT" },
+                    { s: "SEÇ. OKUMA BECERİLERİ", t: "ENSAR SERT" },
+                    { s: "SEÇ. OKUMA BECERİLERİ", t: "ENSAR SERT" },
+                    { s: "MÜZİK", t: "EKİN GEZEN" },
+                    { s: "TÜRKÇE", t: "ENSAR SERT" },
+                    { s: "MATEMATİK", t: "ENSAR SERT" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "ZEYNEP ÇAKIR HATA" }
+                ],
+                "ÇARŞAMBA": [
+                    { s: "FEN BİLİMLERİ", t: "ENSAR SERT" },
+                    { s: "FEN BİLİMLERİ", t: "ENSAR SERT" },
+                    { s: "GÖRSEL SANATLAR", t: "EBRU TAŞ" },
+                    { s: "SOSYAL BİLGİLER", t: "ENSAR SERT" },
+                    { s: "TÜRKÇE", t: "ENSAR SERT" },
+                    { s: "MATEMATİK", t: "ENSAR SERT" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "ENSAR SERT" }
+                ],
+                "PERŞEMBE": [
+                    { s: "FEN BİLİMLERİ", t: "ENSAR SERT" },
+                    { s: "FEN BİLİMLERİ", t: "ENSAR SERT" },
+                    { s: "SOSYAL BİLGİLER", t: "ENSAR SERT" },
+                    { s: "SEÇ. GELENEKSEL SANATLAR", t: "ENSAR SERT" },
+                    { s: "TÜRKÇE", t: "ENSAR SERT" },
+                    { s: "MATEMATİK", t: "ENSAR SERT" },
+                    { s: "BİLİŞİM TEK. VE YAZILIM", t: "ENSAR SERT" }
+                ],
+                "CUMA": [
+                    { s: "REHBERLİK VE YÖNL.", t: "ENSAR SERT" },
+                    { s: "SEÇ. TEMEL DİNİ BİLGİLER", t: "ENSAR SERT" },
+                    { s: "SEÇ. TEMEL DİNİ BİLGİLER", t: "ENSAR SERT" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "ZEYNEP ÇAKIR HATA" },
+                    { s: "TÜRKÇE", t: "ENSAR SERT" },
+                    { s: "MATEMATİK", t: "ENSAR SERT" },
+                    { s: "BİLİŞİM TEK. VE YAZILIM", t: "ENSAR SERT" }
+                ]
+            },
+            "7-A": {
+                "PAZARTESİ": [
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "SEÇ. GELENEKSEL SANATLAR", t: "EBRU TAŞ" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" }
+                ],
+                "SALI": [
+                    { s: "MATEMATİK", t: "YASİN SİLAY" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" },
+                    { s: "SEÇ. TÜRK SOS. HAY. AİLE", t: "MEHMET DEMİR" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "SEÇ. KÜLTÜR VE MEDENİYET", t: "HÜSEYİN KAPLAN" },
+                    { s: "REHBERLİK VE YÖNL.", t: "BAHAR ŞAHİN" }
+                ],
+                "ÇARŞAMBA": [
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "SOSYAL BİLGİLER", t: "MEHMET DEMİR" },
+                    { s: "SOSYAL BİLGİLER", t: "MEHMET DEMİR" }
+                ],
+                "PERŞEMBE": [
+                    { s: "SEÇ. KÜLTÜR VE MEDENİYET", t: "HÜSEYİN KAPLAN" },
+                    { s: "MÜZİK", t: "EKİN GEZEN" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "SOSYAL BİLGİLER", t: "MEHMET DEMİR" },
+                    { s: "SEÇ. TÜRK SOS. HAY. AİLE", t: "MEHMET DEMİR" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" }
+                ],
+                "CUMA": [
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "GÖRSEL SANATLAR", t: "EBRU TAŞ" },
+                    { s: "TEKNOLOJİ VE TASARIM", t: "NURAY EFE" },
+                    { s: "TEKNOLOJİ VE TASARIM", t: "NURAY EFE" }
+                ]
+            },
+            "7-B": {
+                "PAZARTESİ": [
+                    { s: "SOSYAL BİLGİLER", t: "SEMRA SARI" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "SEÇ. TÜRK SOS. HAY. AİLE", t: "SEMRA SARI" },
+                    { s: "GÖRSEL SANATLAR", t: "EBRU TAŞ" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" }
+                ],
+                "SALI": [
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "SEÇ. KÜLTÜR VE MEDENİYET", t: "HÜSEYİN KAPLAN" }
+                ],
+                "ÇARŞAMBA": [
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "REHBERLİK VE YÖNL.", t: "ESRA ÇİMEN" },
+                    { s: "SEÇ. GELENEKSEL SANATLAR", t: "EBRU TAŞ" },
+                    { s: "SEÇ. TÜRK SOS. HAY. AİLE", t: "SEMRA SARI" }
+                ],
+                "PERŞEMBE": [
+                    { s: "SOSYAL BİLGİLER", t: "SEMRA SARI" },
+                    { s: "SOSYAL BİLGİLER", t: "SEMRA SARI" },
+                    { s: "TEKNOLOJİ VE TASARIM", t: "NURAY EFE" },
+                    { s: "TEKNOLOJİ VE TASARIM", t: "NURAY EFE" },
+                    { s: "SEÇ. KÜLTÜR VE MEDENİYET", t: "HÜSEYİN KAPLAN" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" }
+                ],
+                "CUMA": [
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "MÜZİK", t: "EKİN GEZEN" }
+                ]
+            },
+            "7-C": {
+                "PAZARTESİ": [
+                    { s: "SOSYAL BİLGİLER", t: "MEHMET DEMİR" },
+                    { s: "REHBERLİK VE YÖNL.", t: "SEVCAN ERGİN" },
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "SEÇ. TÜRK SOS. HAY. AİLE", t: "MEHMET DEMİR" },
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" },
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" }
+                ],
+                "SALI": [
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "SOSYAL BİLGİLER", t: "MEHMET DEMİR" },
+                    { s: "SOSYAL BİLGİLER", t: "MEHMET DEMİR" }
+                ],
+                "ÇARŞAMBA": [
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "SEÇ. GELENEKSEL SANATLAR", t: "EBRU TAŞ" },
+                    { s: "SEÇ. TÜRK SOS. HAY. AİLE", t: "MEHMET DEMİR" },
+                    { s: "GÖRSEL SANATLAR", t: "EBRU TAŞ" },
+                    { s: "SEÇ. KÜLTÜR VE MEDENİYET", t: "HÜSEYİN KAPLAN" },
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" },
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" }
+                ],
+                "PERŞEMBE": [
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" },
+                    { s: "MÜZİK", t: "EKİN GEZEN" },
+                    { s: "SEÇ. KÜLTÜR VE MEDENİYET", t: "HÜSEYİN KAPLAN" }
+                ],
+                "CUMA": [
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "TEKNOLOJİ VE TASARIM", t: "NURAY EFE" },
+                    { s: "TEKNOLOJİ VE TASARIM", t: "NURAY EFE" },
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" }
+                ]
+            },
+            "7-HZ-A": {
+                "PAZARTESİ": [
+                    { s: "TÜRKÇE", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "SOSYAL BİLGİLER", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "MÜZİK", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "SEÇ. TEMEL DİNİ BİLGİLER", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "TÜRKÇE", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "MATEMATİK", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "MUSTAFA SERDAR TAŞKIN" }
+                ],
+                "SALI": [
+                    { s: "TÜRKÇE", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "GÖRSEL SANATLAR", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "GÖRSEL SANATLAR", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "MÜZİK", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "TÜRKÇE", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "MATEMATİK", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "MUSTAFA SERDAR TAŞKIN" }
+                ],
+                "ÇARŞAMBA": [
+                    { s: "FEN BİLİMLERİ", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "FEN BİLİMLERİ", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "SEÇ. TEMEL DİNİ BİLGİLER", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "SOSYAL BİLGİLER", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "TÜRKÇE", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "MATEMATİK", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "MUSTAFA SERDAR TAŞKIN" }
+                ],
+                "PERŞEMBE": [
+                    { s: "FEN BİLİMLERİ", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "FEN BİLİMLERİ", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "SOSYAL BİLGİLER", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "SEÇ. GELENEKSEL SANATLAR", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "TÜRKÇE", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "MATEMATİK", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "TEKNOLOJİ VE TASARIM", t: "MUSTAFA SERDAR TAŞKIN" }
+                ],
+                "CUMA": [
+                    { s: "REHBERLİK VE YÖNL.", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "SEÇ. YAZARLIK VE YAZMA", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "SEÇ. YAZARLIK VE YAZMA", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "TÜRKÇE", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "MATEMATİK", t: "MUSTAFA SERDAR TAŞKIN" },
+                    { s: "TEKNOLOJİ VE TASARIM", t: "MUSTAFA SERDAR TAŞKIN" }
+                ]
+            },
+            "8-A": {
+                "PAZARTESİ": [
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "GÖRSEL SANATLAR", t: "EBRU TAŞ" }
+                ],
+                "SALI": [
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" },
+                    { s: "TEKNOLOJİ VE TASARIM", t: "NURAY EFE" },
+                    { s: "TEKNOLOJİ VE TASARIM", t: "NURAY EFE" },
+                    { s: "MÜZİK", t: "EKİN GEZEN" }
+                ],
+                "ÇARŞAMBA": [
+                    { s: "T.C. İNKILAP TARİHİ", t: "MEHMET DEMİR" },
+                    { s: "T.C. İNKILAP TARİHİ", t: "MEHMET DEMİR" },
+                    { s: "SEÇ. PEYGAMBERİMİZİN HAY.", t: "ZEYNEP ÇAKIR HATA" },
+                    { s: "SEÇ. PEYGAMBERİMİZİN HAY.", t: "ZEYNEP ÇAKIR HATA" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" }
+                ],
+                "PERŞEMBE": [
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "TÜRKÇE", t: "MUHİTTİN ORUÇ" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "SEÇ. GÖRGÜ KURALLARI", t: "NURAY EFE" },
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" },
+                    { s: "FEN BİLİMLERİ", t: "ÖZNUR AKSU" }
+                ],
+                "CUMA": [
+                    { s: "SEÇ. GÖRGÜ KURALLARI", t: "NURAY EFE" },
+                    { s: "MATEMATİK", t: "YASİN SİLAY" },
+                    { s: "SEÇMELİ YABANCI DİL", t: "MUSTAFA ERÇİN" },
+                    { s: "SEÇMELİ YABANCI DİL", t: "MUSTAFA ERÇİN" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "REHBERLİK VE YÖNL.", t: "ÖZNUR AKSU" }
+                ]
+            },
+            "8-B": {
+                "PAZARTESİ": [
+                    { s: "SEÇ. GÖRGÜ KURALLARI", t: "ESRA ÇİMEN" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "SEÇMELİ YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" },
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" },
+                    { s: "GÖRSEL SANATLAR", t: "EBRU TAŞ" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" }
+                ],
+                "SALI": [
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "REHBERLİK VE YÖNL.", t: "SEMRA SARI" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "SEÇ. GÖRGÜ KURALLARI", t: "ESRA ÇİMEN" }
+                ],
+                "ÇARŞAMBA": [
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" },
+                    { s: "MATEMATİK", t: "SEVCAN ERGİN" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "T.C. İNKILAP TARİHİ", t: "SEMRA SARI" },
+                    { s: "T.C. İNKILAP TARİHİ", t: "SEMRA SARI" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" }
+                ],
+                "PERŞEMBE": [
+                    { s: "TEKNOLOJİ VE TASARIM", t: "NURAY EFE" },
+                    { s: "TEKNOLOJİ VE TASARIM", t: "NURAY EFE" },
+                    { s: "SEÇ. PEYGAMBERİMİZİN HAY.", t: "ZEYNEP ÇAKIR HATA" },
+                    { s: "SEÇ. PEYGAMBERİMİZİN HAY.", t: "ZEYNEP ÇAKIR HATA" },
+                    { s: "SEÇMELİ YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" }
+                ],
+                "CUMA": [
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "TÜRKÇE", t: "MEHTAP TUNÇ" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "FEN BİLİMLERİ", t: "ESRA ÇİMEN" },
+                    { s: "MÜZİK", t: "EKİN GEZEN" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" },
+                    { s: "YABANCI DİL", t: "GÖKHAN KAHRAMAN" }
+                ]
+            },
+            "8-C": {
+                "PAZARTESİ": [
+                    { s: "REHBERLİK VE YÖNL.", t: "LALE GÜNERHAN" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "FARUK İYİSOY" }
+                ],
+                "SALI": [
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "GAMZE KURTOĞLU" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "SEÇ. PEYGAMBERİMİZİN HAY.", t: "ZEYNEP ÇAKIR HATA" }
+                ],
+                "ÇARŞAMBA": [
+                    { s: "T.C. İNKILAP TARİHİ", t: "SEMRA SARI" },
+                    { s: "T.C. İNKILAP TARİHİ", t: "SEMRA SARI" },
+                    { s: "MATEMATİK", t: "NERGİS OKÇU" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "GÖRSEL SANATLAR", t: "EBRU TAŞ" },
+                    { s: "SEÇ. PEYGAMBERİMİZİN HAY.", t: "ZEYNEP ÇAKIR HATA" },
+                    { s: "SEÇ. GÖRGÜ KURALLARI", t: "NURAY EFE" }
+                ],
+                "PERŞEMBE": [
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "YABANCI DİL", t: "BAHAR ŞAHİN" },
+                    { s: "FEN BİLİMLERİ", t: "CENGİZ ÇİMEN" },
+                    { s: "FEN BİLİMLERİ", t: "CENGİZ ÇİMEN" },
+                    { s: "MÜZİK", t: "EKİN GEZEN" },
+                    { s: "TEKNOLOJİ VE TASARIM", t: "NURAY EFE" },
+                    { s: "TEKNOLOJİ VE TASARIM", t: "NURAY EFE" }
+                ],
+                "CUMA": [
+                    { s: "SEÇMELİ YABANCI DİL", t: "MUSTAFA ERÇİN" },
+                    { s: "SEÇMELİ YABANCI DİL", t: "MUSTAFA ERÇİN" },
+                    { s: "FEN BİLİMLERİ", t: "CENGİZ ÇİMEN" },
+                    { s: "FEN BİLİMLERİ", t: "CENGİZ ÇİMEN" },
+                    { s: "SEÇ. GÖRGÜ KURALLARI", t: "NURAY EFE" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" },
+                    { s: "TÜRKÇE", t: "LALE GÜNERHAN" }
+                ]
+            },
+            "8-HZ-A": {
+                "PAZARTESİ": [
+                    { s: "TÜRKÇE", t: "ENSAR SERT" },
+                    { s: "T.C. İNKILAP TARİHİ", t: "ENSAR SERT" },
+                    { s: "SEÇ. YAZARLIK VE YAZMA", t: "ENSAR SERT" },
+                    { s: "SEÇ. YAZARLIK VE YAZMA", t: "ENSAR SERT" },
+                    { s: "TÜRKÇE", t: "ENSAR SERT" },
+                    { s: "MATEMATİK", t: "ENSAR SERT" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "ENSAR SERT" }
+                ],
+                "SALI": [
+                    { s: "TÜRKÇE", t: "ENSAR SERT" },
+                    { s: "SEÇ. TOPLUMSAL UYUM", t: "ENSAR SERT" },
+                    { s: "SEÇ. TOPLUMSAL UYUM", t: "ENSAR SERT" },
+                    { s: "REHBERLİK VE YÖNL.", t: "ENSAR SERT" },
+                    { s: "TÜRKÇE", t: "ENSAR SERT" },
+                    { s: "MATEMATİK", t: "ENSAR SERT" },
+                    { s: "BEDEN EĞİTİMİ VE SPOR", t: "ENSAR SERT" }
+                ],
+                "ÇARŞAMBA": [
+                    { s: "FEN BİLİMLERİ", t: "ENSAR SERT" },
+                    { s: "FEN BİLİMLERİ", t: "ENSAR SERT" },
+                    { s: "SEÇ. PEYGAMBERİMİZİN HAY.", t: "ENSAR SERT" },
+                    { s: "SEÇ. PEYGAMBERİMİZİN HAY.", t: "ENSAR SERT" },
+                    { s: "TÜRKÇE", t: "ENSAR SERT" },
+                    { s: "MATEMATİK", t: "ENSAR SERT" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "ENSAR SERT" }
+                ],
+                "PERŞEMBE": [
+                    { s: "FEN BİLİMLERİ", t: "ENSAR SERT" },
+                    { s: "FEN BİLİMLERİ", t: "ENSAR SERT" },
+                    { s: "T.C. İNKILAP TARİHİ", t: "ENSAR SERT" },
+                    { s: "MÜZİK", t: "ENSAR SERT" },
+                    { s: "TÜRKÇE", t: "ENSAR SERT" },
+                    { s: "MATEMATİK", t: "ENSAR SERT" },
+                    { s: "TEKNOLOJİ VE TASARIM", t: "ENSAR SERT" }
+                ],
+                "CUMA": [
+                    { s: "MÜZİK", t: "ENSAR SERT" },
+                    { s: "GÖRSEL SANATLAR", t: "ENSAR SERT" },
+                    { s: "GÖRSEL SANATLAR", t: "ENSAR SERT" },
+                    { s: "DİN KÜLTÜRÜ VE AHLAK B.", t: "ENSAR SERT" },
+                    { s: "TÜRKÇE", t: "ENSAR SERT" },
+                    { s: "MATEMATİK", t: "ENSAR SERT" },
+                    { s: "TEKNOLOJİ VE TASARIM", t: "ENSAR SERT" }
+                ]
+            }
+        };
+
+        // Yerel depolamada (localStorage) saklanan veli bilgileri ve notlar
+        let parentDatabase = JSON.parse(localStorage.getItem('ysko_parent_db') || '{}');
+        let activeModalStudentNo = null;
+
+        // Tüm öğrencileri düz liste haline getiren yardımcı yapı
+        const ALL_STUDENTS = SCHOOL_CLASSES.flatMap(cls =>
+            cls.students.map(st => ({
+                ...st,
+                classId: cls.id,
+                className: cls.name,
+                classTeacher: cls.teacher
+            }))
+        );
+
+        // Tüm benzersiz öğretmenleri ders programından çıkart
+        const ALL_TEACHERS = (() => {
+            const set = new Set();
+            Object.values(SCHEDULES).forEach(daysObj => {
+                Object.values(daysObj).forEach(periods => {
+                    periods.forEach(p => {
+                        if (p && p.t) set.add(p.t.trim());
+                    });
+                });
+            });
+            return Array.from(set).sort((a, b) => a.localeCompare(b, 'tr'));
+        })();
+
+        // =========================================================================
+        // 2. BAŞLATMA VE UI KONTROLLERİ
+        // =========================================================================
+        window.onload = function() {
+            lucide.createIcons();
+            initDropdowns();
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            document.getElementById('stat-teacher-count').textContent = ALL_TEACHERS.length;
+
+            renderLiveSnapshot();
+            renderClassSummary();
+            renderStudents();
+            renderClassSchedule();
+            renderTeacherSchedule();
+        };
+
+        function initDropdowns() {
+            const filterClass = document.getElementById('filter-class');
+            const scheduleClass = document.getElementById('schedule-class-select');
+            const teacherSelect = document.getElementById('teacher-select');
+
+            SCHOOL_CLASSES.forEach(cls => {
+                const opt1 = new Option(`${cls.id} (${cls.students.length} Öğr.)`, cls.id);
+                filterClass.add(opt1);
+
+                const opt2 = new Option(`${cls.name} — ${cls.teacher}`, cls.id);
+                scheduleClass.add(opt2);
+            });
+
+            ALL_TEACHERS.forEach(t => {
+                const opt = new Option(t, t);
+                teacherSelect.add(opt);
+            });
+            // Varsayılan olarak Müdür Yardımcımız Hüseyin Kaplan veya ilk öğretmeni seç
+            if (ALL_TEACHERS.includes("HÜSEYİN KAPLAN")) {
+                teacherSelect.value = "HÜSEYİN KAPLAN";
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-tab') === tabId;
+                if (isSelected) {
+                    btn.className = "nav-btn active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-left bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300";
+                } else {
+                    btn.className = "nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition text-left";
+                }
+            });
+
+            // Mobilde menüyü kapat
+            if (window.innerWidth < 1024) {
+                document.getElementById('main-nav').classList.add('hidden');
+            }
+        }
+
+        function toggleMobileNav() {
+            const nav = document.getElementById('main-nav');
+            nav.classList.toggle('hidden');
+            nav.classList.toggle('flex');
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            const label = document.getElementById('theme-label');
+            if (label) label.textContent = isDark ? 'Aydınlık Görünüm' : 'Karanlık Görünüm';
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-emerald-600' : 'bg-blue-600';
+            toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 fade-in pointer-events-auto`;
+            toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => toast.remove(), 3200);
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('live-clock').textContent = now.toLocaleTimeString('tr-TR');
+            document.getElementById('live-date').textContent = now.toLocaleDateString('tr-TR', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+        }
+
+        // =========================================================================
+        // 3. KONTROL PANELİ (ANLIK DERS DURUMU & SINIF ÖZETİ)
+        // =========================================================================
+        function renderLiveSnapshot() {
+            const day = document.getElementById('live-day-select').value;
+            const periodIdx = parseInt(document.getElementById('live-period-select').value, 10);
+            const grid = document.getElementById('live-snapshot-grid');
+            grid.innerHTML = '';
+
+            SCHOOL_CLASSES.forEach(cls => {
+                const slot = SCHEDULES[cls.id]?.[day]?.[periodIdx];
+                const subject = slot ? slot.s : "Ders Yok / Boş";
+                const teacher = slot ? slot.t : "-";
+
+                const card = document.createElement('div');
+                card.className = "p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-700/30 hover:border-blue-400 transition cursor-pointer";
+                card.onclick = () => {
+                    document.getElementById('schedule-class-select').value = cls.id;
+                    renderClassSchedule();
+                    switchTab('schedule');
+                };
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-blue-600 text-white">${cls.id}</span>
+                        <span class="text-[11px] font-medium text-slate-400">${cls.students.length} Öğr.</span>
+                    </div>
+                    <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate" title="${subject}">${subject}</div>
+                    <div class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 mt-1 flex items-center gap-1 truncate">
+                        <i data-lucide="user-check" class="w-3 h-3 shrink-0"></i>
+                        <span class="truncate">${teacher}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function renderClassSummary() {
+            const grid = document.getElementById('class-summary-grid');
+            grid.innerHTML = '';
+
+            SCHOOL_CLASSES.forEach(cls => {
+                const girls = cls.students.filter(s => s.gender === 'Kız').length;
+                const boys = cls.students.filter(s => s.gender === 'Erkek').length;
+
+                const card = document.createElement('div');
+                card.className = "p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:shadow-md transition flex flex-col justify-between";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-extrabold text-slate-900 dark:text-white">${cls.id}</span>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300">${cls.students.length} Kişi</span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate" title="${cls.teacher}">Sınıf Öğrt: <strong class="text-slate-700 dark:text-slate-200">${cls.teacher}</strong></p>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between text-[11px]">
+                        <span class="text-pink-600 dark:text-pink-400 font-semibold">Kız: ${girls}</span>
+                        <span class="text-blue-600 dark:text-blue-400 font-semibold">Erkek: ${boys}</span>
+                        <button onclick="openClassStudents('${cls.id}')" class="text-blue-600 dark:text-blue-400 font-bold hover:underline">Listeyi Gör →</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openClassStudents(classId) {
+            document.getElementById('filter-class').value = classId;
+            renderStudents();
+            switchTab('students');
+        }
+
+        // =========================================================================
+        // 4. ÖĞRENCİ ARAMA, FİLTRELEME VE MODAL İŞLEMLERİ
+        // =========================================================================
+        function handleGlobalSearch(query) {
+            if (!query.trim()) return;
+            document.getElementById('student-search-input').value = query;
+            switchTab('students');
+            renderStudents();
+        }
+
+        function renderStudents() {
+            const classFilter = document.getElementById('filter-class').value;
+            const genderFilter = document.getElementById('filter-gender').value;
+            const searchQuery = document.getElementById('student-search-input').value.toLocaleLowerCase('tr').trim();
+
+            const filtered = ALL_STUDENTS.filter(st => {
+                const matchClass = classFilter === 'ALL' || st.classId === classFilter;
+                const matchGender = genderFilter === 'ALL' || st.gender === genderFilter;
+                const fullName = `${st.no} ${st.name} ${st.surname} ${st.classTeacher}`.toLocaleLowerCase('tr');
+                const matchSearch = !searchQuery || fullName.includes(searchQuery);
+                return matchClass && matchGender && matchSearch;
+            });
+
+            document.getElementById('student-filter-info').textContent = `Toplam ${filtered.length} öğrenci listeleniyor. Veli bilgisi veya not eklemek için öğrenciye tıklayın.`;
+
+            const tbody = document.getElementById('students-table-body');
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm">Aramanızla eşleşen öğrenci bulunamadı.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(st => {
+                const hasParentData = parentDatabase[st.no] && (parentDatabase[st.no].phone || parentDatabase[st.no].parentName);
+                const genderBadge = st.gender === 'Kız'
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pink-50 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300">Kız</span>`
+                    : `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300">Erkek</span>`;
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-blue-50/50 dark:hover:bg-slate-700/40 transition cursor-pointer";
+                tr.onclick = () => openStudentModal(st);
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-extrabold text-slate-700 dark:text-slate-200">${st.no}</td>
+                    <td class="py-3 px-4">
+                        <div class="font-bold text-slate-900 dark:text-white">${st.name} ${st.surname}</div>
+                        ${hasParentData ? `<span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">📞 ${parentDatabase[st.no].phone || parentDatabase[st.no].parentName}</span>` : ''}
+                    </td>
+                    <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200">${st.classId}</span></td>
+                    <td class="py-3 px-4">${genderBadge}</td>
+                    <td class="py-3 px-4 text-xs text-slate-500 dark:text-slate-400 hidden md:table-cell">${st.classTeacher}</td>
+                    <td class="py-3 px-4 text-right">
+                        <button class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300 hover:bg-blue-100 transition">Detay / Veli</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openStudentModal(student) {
+            activeModalStudentNo = student.no;
+            document.getElementById('modal-avatar').textContent = `${student.name[0]}${student.surname[0]}`;
+            document.getElementById('modal-student-name').textContent = `${student.name} ${student.surname}`;
+            document.getElementById('modal-student-meta').textContent = `${student.className} • Okul No: ${student.no} (${student.gender})`;
+            document.getElementById('modal-teacher').textContent = student.classTeacher;
+
+            const saved = parentDatabase[student.no] || {};
+            document.getElementById('modal-parent-name').value = saved.parentName || '';
+            document.getElementById('modal-parent-phone').value = saved.phone || '';
+            document.getElementById('modal-parent-note').value = saved.note || '';
+
+            const modal = document.getElementById('student-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('student-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeModalStudentNo = null;
+        }
+
+        function saveStudentParentInfo() {
+            if (!activeModalStudentNo) return;
+            parentDatabase[activeModalStudentNo] = {
+                parentName: document.getElementById('modal-parent-name').value.trim(),
+                phone: document.getElementById('modal-parent-phone').value.trim(),
+                note: document.getElementById('modal-parent-note').value.trim()
+            };
+            localStorage.setItem('ysko_parent_db', JSON.stringify(parentDatabase));
+            renderStudents();
+            closeModal();
+            showToast('Öğrenci veli ve not bilgileri kaydedildi.');
+        }
+
+        function importBulkParents() {
+            const raw = document.getElementById('bulk-parent-input').value.trim();
+            if (!raw) return;
+            const lines = raw.split('\n');
+            let count = 0;
+            lines.forEach(line => {
+                const parts = line.split(';');
+                if (parts.length >= 2) {
+                    const no = parseInt(parts[0].trim(), 10);
+                    if (!isNaN(no)) {
+                        parentDatabase[no] = {
+                            parentName: (parts[1] || '').trim(),
+                            phone: (parts[2] || '').trim(),
+                            note: (parts[3] || '').trim()
+                        };
+                        count++;
+                    }
+                }
+            });
+            localStorage.setItem('ysko_parent_db', JSON.stringify(parentDatabase));
+            renderStudents();
+            document.getElementById('bulk-parent-input').value = '';
+            showToast(`${count} öğrencinin veli bilgisi başarıyla eşleştirildi!`);
+        }
+
+        function exportFilteredStudentsCSV() {
+            const classFilter = document.getElementById('filter-class').value;
+            const list = ALL_STUDENTS.filter(st => classFilter === 'ALL' || st.classId === classFilter);
+            let csv = "\uFEFFOkul No;Adı;Soyadı;Şube;Cinsiyet;Sınıf Öğretmeni;Veli Adı;Veli Telefon\n";
+            list.forEach(st => {
+                const p = parentDatabase[st.no] || {};
+                csv += `${st.no};${st.name};${st.surname};${st.classId};${st.gender};${st.classTeacher};${p.parentName || ''};${p.phone || ''}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Yalintas_Ortaokulu_${classFilter}_Listesi.csv`;
+            a.click();
+            showToast('Sınıf listesi CSV (Excel uyumlu) olarak indirildi.');
+        }
+
+        // =========================================================================
+        // 5. HAFTALIK DERS PROGRAMI (ŞUBE & ÖĞRETMEN BAZLI)
+        // =========================================================================
+        function renderClassSchedule() {
+            const classId = document.getElementById('schedule-class-select').value;
+            const cls = SCHOOL_CLASSES.find(c => c.id === classId);
+            document.getElementById('schedule-subtitle').textContent = `${cls.name} • Sınıf Öğretmeni: ${cls.teacher} • Müdür Yrd: HÜSEYİN KAPLAN`;
+
+            const tbody = document.getElementById('schedule-table-body');
+            tbody.innerHTML = '';
+
+            for (let p = 0; p < 7; p++) {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 dark:hover:bg-slate-700/30 transition";
+
+                let rowHTML = `
+                    <td class="py-3 px-3 font-bold bg-slate-50 dark:bg-slate-800/80 border-r border-slate-200 dark:border-slate-700">
+                        <span class="text-blue-600 dark:text-blue-400 block">${p + 1}. Ders</span>
+                        <span class="text-[11px] text-slate-500">${PERIOD_TIMES[p]}</span>
+                    </td>
+                `;
+
+                DAYS.forEach(day => {
+                    const cell = SCHEDULES[classId]?.[day]?.[p];
+                    if (cell) {
+                        rowHTML += `
+                            <td class="py-2.5 px-3 border-r border-slate-100 dark:border-slate-700/60 align-top">
+                                <div class="font-bold text-slate-800 dark:text-slate-100 leading-snug">${cell.s}</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${cell.t}</div>
+                            </td>
+                        `;
+                    } else {
+                        rowHTML += `<td class="py-2.5 px-3 text-slate-400">-</td>`;
+                    }
+                });
+
+                tr.innerHTML = rowHTML;
+                tbody.appendChild(tr);
+            }
+        }
+
+        function renderTeacherSchedule() {
+            const teacherName = document.getElementById('teacher-select').value;
+            const tbody = document.getElementById('teacher-schedule-body');
+            tbody.innerHTML = '';
+
+            let totalHours = 0;
+            const classesTaught = new Set();
+
+            for (let p = 0; p < 7; p++) {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 dark:hover:bg-slate-700/30 transition";
+
+                let rowHTML = `
+                    <td class="py-3 px-3 font-bold bg-slate-50 dark:bg-slate-800/80 border-r border-slate-200 dark:border-slate-700">
+                        <span class="text-indigo-600 dark:text-indigo-400 block">${p + 1}. Ders</span>
+                        <span class="text-[11px] text-slate-500">${PERIOD_TIMES[p]}</span>
+                    </td>
+                `;
+
+                DAYS.forEach(day => {
+                    // Bu öğretmen bu gün ve saatte hangi sınıfta?
+                    let foundClass = null;
+                    let foundSubject = null;
+
+                    for (const [clsId, daysObj] of Object.entries(SCHEDULES)) {
+                        const slot = daysObj[day]?.[p];
+                        if (slot && slot.t === teacherName) {
+                            foundClass = clsId;
+                            foundSubject = slot.s;
+                            totalHours++;
+                            classesTaught.add(clsId);
+                            break;
+                        }
+                    }
+
+                    if (foundClass) {
+                        rowHTML += `
+                            <td class="py-2.5 px-3 border-r border-slate-100 dark:border-slate-700/60 bg-blue-50/40 dark:bg-blue-900/15">
+                                <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-blue-600 text-white mb-1">${foundClass}</span>
+                                <div class="font-semibold text-slate-800 dark:text-slate-200 leading-tight">${foundSubject}</div>
+                            </td>
+                        `;
+                    } else {
+                        rowHTML += `
+                            <td class="py-2.5 px-3 border-r border-slate-100 dark:border-slate-700/60 text-slate-400 italic">
+                                Boş
+                            </td>
+                        `;
+                    }
+                });
+
+                tr.innerHTML = rowHTML;
+                tbody.appendChild(tr);
+            }
+
+            // Rehber öğretmeni olduğu şubeyi bul
+            const guidanceClass = SCHOOL_CLASSES.find(c => c.teacher === teacherName);
+
+            document.getElementById('teacher-summary-banner').innerHTML = `
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900 dark:text-white">${teacherName}</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                        ${guidanceClass ? `Sınıf Rehber Öğretmeni: <strong>${guidanceClass.name}</strong>` : 'Branş / İdare Öğretmeni'}
+                    </p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <span class="text-xs text-slate-500 dark:text-slate-400 block">Haftalık Ders Yükü</span>
+                        <span class="text-xl font-extrabold text-blue-700 dark:text-blue-400">${totalHours} Saat</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-500 dark:text-slate-400 block">Girdiği Şubeler</span>
+                        <span class="text-xs font-bold text-slate-800 dark:text-slate-200">${Array.from(classesTaught).join(', ') || '-'}</span>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
